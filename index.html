@@ -119,5 +119,29 @@
   </a>
 </nav>
 
+<script>
+/* 고벤트 사이트는 메인 페이지를 먼저 열어야 세션이 생김 → 새 탭에서 메인을 연 직후 목표 페이지로 자동 이동 */
+(function(){
+  var MAIN='https://nuclearfair2026.govent.kr/';
+  var links=document.querySelectorAll('a[href^="https://nuclearfair2026.govent.kr/basic/"]');
+  Array.prototype.forEach.call(links,function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var target=a.href;
+      var w=window.open(MAIN,'_blank');
+      if(!w){ location.href=MAIN; return; }
+      var t0=Date.now(), done=false;
+      function go(){ if(done) return; done=true; try{ w.location.href=target; }catch(err){} }
+      (function poll(){
+        var loaded=false;
+        try{ var h=w.location.href; if(h && h!=='about:blank') loaded=true; }catch(err){ loaded=true; }
+        if(loaded){ setTimeout(go,600); return; }
+        if(Date.now()-t0>8000){ go(); return; }
+        setTimeout(poll,50);
+      })();
+    });
+  });
+})();
+</script>
 </body>
 </html>
